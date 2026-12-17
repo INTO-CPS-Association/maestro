@@ -1,6 +1,8 @@
 package org.intocps.maestro;
 
 import org.apache.commons.io.IOUtils;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.intocps.maestro.ast.display.PrettyPrinter;
 import org.intocps.maestro.core.messages.ErrorReporter;
 import org.intocps.maestro.framework.core.IRelation;
@@ -12,6 +14,8 @@ import org.intocps.maestro.testutils.TestFmu;
 import org.intocps.maestro.typechecker.TypeChecker;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -63,8 +67,9 @@ class InitializerCyclicFmuTest {
                 IOUtils.toInputStream(mabl.getRuntimeDataAsJsonString(), StandardCharsets.UTF_8))).execute(mabl.getMainSimulationUnit());
     }
 
-    @Test
-    void retainsMultipleExternalTargetsOnTheSameInstance() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"\n", "\r\n"})
+    void retainsMultipleExternalTargetsOnTheSameInstance(String lineEnding) throws Exception {
         Path first = FmuTestModelRepository.cachePath(TestFmu.MASS_SPRING_DAMPER_1).toAbsolutePath();
         Path second = FmuTestModelRepository.cachePath(TestFmu.MASS_SPRING_DAMPER_2).toAbsolutePath();
         Path source = Path.of("src/test/resources/specifications/full/initialize_fixedstep_unfold_loop");
@@ -73,8 +78,13 @@ class InitializerCyclicFmuTest {
                     .replace("target/online-cache/test-fmus/MassSpringDamper1.fmu", first.toUri().toASCIIString())
                     .replace("target/online-cache/test-fmus/MassSpringDamper2.fmu", second.toUri().toASCIIString());
             if (file.equals("env.json")) {
-                content = content.replace("\"{m2}.i2.x1\"\n    ],\n    \"{m1}.i1.v1\": [\n      \"{m2}.i2.v1\"",
-                        "\"{m2}.i2.x1\", \"{m2}.i2.v1\"");
+                content = content.replace("\r\n", "\n").replace("\n", lineEnding);
+                var mapper = new ObjectMapper();
+                ObjectNode root = (ObjectNode) mapper.readTree(content);
+                ObjectNode connections = (ObjectNode) root.get("connections");
+                connections.withArray("{m1}.i1.x1").add("{m2}.i2.v1");
+                assertNotNull(connections.remove("{m1}.i1.v1"));
+                content = mapper.writeValueAsString(root);
             }
             Files.writeString(directory.resolve(file), content);
         }
