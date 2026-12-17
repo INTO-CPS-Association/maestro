@@ -5,6 +5,20 @@ Command Line Interface
 
 The command line interface options is available via the cli option :code:`--help`.
 
+macOS FMUs with graphics
+-----------------------
+
+Some FMUs that open a graphical window, such as ChronoFMU, require the JVM to
+run on the macOS main thread. When using such an FMU with graphics enabled,
+start Maestro with ``-XstartOnFirstThread`` before ``-jar``:
+
+.. code-block:: bash
+
+  java -XstartOnFirstThread -jar maestro.jar interpret spec.mabl -runtime spec.runtime.json
+
+Use the same JVM option for other Maestro commands that execute the graphical
+FMU. It is not generally required for headless simulations.
+
 
 .. code-block:: bash
 
@@ -129,4 +143,3 @@ Sub command: export
         -vi, --verify=<verify>
                              Verify the spec according to the following verifier
                                groups: FMI2, Any
-
