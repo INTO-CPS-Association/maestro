@@ -1,0 +1,167 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interpreter Plugins &mdash; INTO-CPS Maestro 2.0.0 Alpha documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=0cfd1921"></script>
+      <script src="../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="prev" title="Initializer Plugin" href="initializer.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            INTO-CPS Maestro
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../user/index.html">User documentation</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Developer documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../overview.html">Developer Overview</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Plugins</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="expansion.html">Expansion Plugins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fixedstep.html">Fixed Step Plugin</a></li>
+<li class="toctree-l3"><a class="reference internal" href="initializer.html">Initializer Plugin</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Interpreter Plugins</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#built-in-handlers">Built-in handlers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#implementing-a-handler">Implementing a handler</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/INTO-CPS-Association/Documentation">https://github.com/INTO-CPS-Association/Documentation</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">INTO-CPS Maestro</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Developer documentation</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Plugins</a></li>
+      <li class="breadcrumb-item active">Interpreter Plugins</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/dev/plugins/interpreter.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="interpreter-plugins">
+<h1>Interpreter Plugins<a class="headerlink" href="#interpreter-plugins" title="Link to this heading"></a></h1>
+<p>Interpreter plugins provide runtime module values for MaBL <code class="docutils literal notranslate"><span class="pre">load</span></code> calls.
+The corresponding module declaration is needed for type checking; loading and
+unloading a value invokes its lifecycle handler. The user-facing syntax and a
+working example are described in <a class="reference internal" href="../../user/runtime_components.html#sec-runtime-plugins"><span class="std std-ref">Runtime Plugins</span></a>.</p>
+<section id="built-in-handlers">
+<h2>Built-in handlers<a class="headerlink" href="#built-in-handlers" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">DefaultExternalValueFactory</span></code> registers common handlers and discovers
+additional annotated handlers lazily under <code class="docutils literal notranslate"><span class="pre">org.intocps.maestro</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">FMI2</span></code>, <code class="docutils literal notranslate"><span class="pre">FMI3</span></code> and <code class="docutils literal notranslate"><span class="pre">JFMI2</span></code> load FMU implementations; <code class="docutils literal notranslate"><span class="pre">FMI2</span></code> and
+<code class="docutils literal notranslate"><span class="pre">FMI3</span></code> expose the corresponding FMI interfaces.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DataWriter</span></code> writes simulation data, while <code class="docutils literal notranslate"><span class="pre">CSV</span></code> reads CSV data.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Logger</span></code> and <code class="docutils literal notranslate"><span class="pre">ConsolePrinter</span></code> provide diagnostics and console output.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Math</span></code>, <code class="docutils literal notranslate"><span class="pre">BooleanLogic</span></code> and <code class="docutils literal notranslate"><span class="pre">ArrayUtil</span></code> provide utility operations.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MEnv</span></code> reads named values from runtime JSON; see <a class="reference internal" href="../../user/runtime_components.html#menv-runtime"><span class="std std-ref">Execution Environment Component (MEnv)</span></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">VariableStep</span></code> and <code class="docutils literal notranslate"><span class="pre">DerivativeEstimator</span></code> support step-size and derivative
+calculations; <code class="docutils literal notranslate"><span class="pre">RealTime</span></code> supports real-time execution.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SimulationControl</span></code> and <code class="docutils literal notranslate"><span class="pre">ModelTransition</span></code> support execution control and
+model transitions. <code class="docutils literal notranslate"><span class="pre">JavaClasspathLoader</span></code> supports Java-backed modules.</p></li>
+</ul>
+<p>The handler name is the name passed to <code class="docutils literal notranslate"><span class="pre">load</span></code>; the MaBL module declaration
+determines which methods can be called. Declarations for the common modules are
+under <code class="docutils literal notranslate"><span class="pre">typechecker/src/main/resources/org/intocps/maestro/typechecker</span></code>.
+Some handlers require runtime configuration or specific load arguments.</p>
+</section>
+<section id="implementing-a-handler">
+<h2>Implementing a handler<a class="headerlink" href="#implementing-a-handler" title="Link to this heading"></a></h2>
+<p>Implement <code class="docutils literal notranslate"><span class="pre">IValueLifecycleHandler</span></code> (or extend <code class="docutils literal notranslate"><span class="pre">BaseLifecycleHandler</span></code>),
+annotate the class with <code class="docutils literal notranslate"><span class="pre">&#64;ValueLifecycle(name</span> <span class="pre">=</span> <span class="pre">&quot;...&quot;)</span></code>, and implement
+<code class="docutils literal notranslate"><span class="pre">instantiate</span></code> to return the module value or an error. Implement <code class="docutils literal notranslate"><span class="pre">destroy</span></code>
+when unloading must release resources, and provide the matching MaBL module
+declaration for type checking. For automatically discovered handlers the default
+factory supports constructors taking <code class="docutils literal notranslate"><span class="pre">(File,</span> <span class="pre">Function)</span></code>, <code class="docutils literal notranslate"><span class="pre">(File)</span></code>, or no
+arguments. Handlers needing other dependencies can instead be registered on the
+factory explicitly. <code class="docutils literal notranslate"><span class="pre">ConsolePrinterLifecycleHandler</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ConsolePrinterValue</span></code> are small examples.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="initializer.html" class="btn btn-neutral float-left" title="Initializer Plugin" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2020, INTO-CPS Association.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>  
+
+<!--  <style>
+         .wy-nav-content { max-width: none; }
+  </style>-->
+
+
+
+</body>
+</html>
