@@ -1,7 +1,11 @@
 Plugins
 ========
-This section documents the types of plugins for Maestro, the existing plugins and how to create plugins.
-The supported plugins are:
+
+Maestro has two distinct extension mechanisms. Expansion plugins generate MaBL
+statements before execution; interpreter plugins provide values and functions
+when the resulting specification runs. A plugin used during expansion need not
+be present at runtime, but runtime modules used by its generated code must be.
+The pages below describe the built-in plugins and their extension points.
 
 .. toctree::
    :glob:
