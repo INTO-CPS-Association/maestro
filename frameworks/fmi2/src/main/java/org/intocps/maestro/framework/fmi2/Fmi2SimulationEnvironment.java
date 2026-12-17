@@ -385,23 +385,18 @@ public class Fmi2SimulationEnvironment implements ISimulationEnvironment, ISimul
                             instanceLexIdentifier), instanceLexIdentifier);
 
             // dependantInputs are the inputs on which the current output depends on internally
-            Map<LexIdentifier, RelationVariable> dependantInputs = new HashMap<>();
             for (Fmi2ModelDescription.ScalarVariable inputScalarVariable : outputScalarVariable.outputDependencies.keySet()) {
                 if (inputScalarVariable.causality == Fmi2ModelDescription.Causality.Input) {
                     RelationVariable inputVariable = getOrCreateVariable(
-                            new org.intocps.maestro.framework.fmi2.RelationVariable<>(outputScalarVariable, outputScalarVariable.getName(),
+                            new org.intocps.maestro.framework.fmi2.RelationVariable<>(inputScalarVariable, inputScalarVariable.getName(),
                                     instanceLexIdentifier), instanceLexIdentifier);
-                    dependantInputs.put(instanceLexIdentifier, inputVariable);
+                    Relation r = new Relation();
+                    r.source = outputVariable;
+                    r.targets = Map.of(instanceLexIdentifier, inputVariable);
+                    r.direction = Relation.Direction.OutputToInput;
+                    r.origin = Relation.InternalOrExternal.Internal;
+                    instanceRelations.add(r);
                 }
-                // TODO: Add relation from each input to the given output?
-            }
-            if (!dependantInputs.isEmpty()) {
-                Relation r = new Relation();
-                r.source = outputVariable;
-                r.targets = dependantInputs;
-                r.direction = Relation.Direction.OutputToInput;
-                r.origin = Relation.InternalOrExternal.Internal;
-                instanceRelations.add(r);
             }
 
             // externalInputTargets are the inputs that depend on the current output based on the provided connections.
@@ -427,7 +422,16 @@ public class Fmi2SimulationEnvironment implements ISimulationEnvironment, ISimul
                             RelationVariable inputVariable = getOrCreateVariable(
                                     new org.intocps.maestro.framework.fmi2.RelationVariable<>(toScalarVariable.get(),
                                             toScalarVariable.get().getName(), inputInstanceLexIdentifier), inputInstanceLexIdentifier);
-                            externalInputs.put(inputInstanceLexIdentifier, inputVariable);
+                            if (externalInputs.containsKey(inputInstanceLexIdentifier)) {
+                                Relation extra = new Relation();
+                                extra.source = outputVariable;
+                                extra.targets = Map.of(inputInstanceLexIdentifier, inputVariable);
+                                extra.direction = Relation.Direction.OutputToInput;
+                                extra.origin = Relation.InternalOrExternal.External;
+                                instanceRelations.add(extra);
+                            } else {
+                                externalInputs.put(inputInstanceLexIdentifier, inputVariable);
+                            }
 
                             //Add relation from the input to the given output
                             Set<Relation> inputInstanceRelations = idToRelations.computeIfAbsent(inputInstanceLexIdentifier, key -> new HashSet<>());
@@ -473,23 +477,18 @@ public class Fmi2SimulationEnvironment implements ISimulationEnvironment, ISimul
                             instanceLexIdentifier), instanceLexIdentifier);
 
             // dependantInputs are the inputs on which the current output depends on internally
-            Map<LexIdentifier, RelationVariable> dependantInputs = new HashMap<>();
             for (Fmi3ModelDescription.Fmi3ScalarVariable inputScalarVariable : outputScalarVariable.getOutputDependencies().keySet()) {
                 if (inputScalarVariable.getVariable().getCausality() == Fmi3Causality.Input) {
                     RelationVariable inputVariable = getOrCreateVariable(
                             new org.intocps.maestro.framework.fmi2.RelationVariable<>(inputScalarVariable,
                                     inputScalarVariable.getVariable().getName(), instanceLexIdentifier), instanceLexIdentifier);
-                    dependantInputs.put(instanceLexIdentifier, inputVariable);
+                    Relation r = new Relation();
+                    r.source = outputVariable;
+                    r.targets = Map.of(instanceLexIdentifier, inputVariable);
+                    r.direction = Relation.Direction.OutputToInput;
+                    r.origin = Relation.InternalOrExternal.Internal;
+                    instanceRelations.add(r);
                 }
-                // TODO: Add relation from each input to the given output?
-            }
-            if (!dependantInputs.isEmpty()) {
-                Relation r = new Relation();
-                r.source = outputVariable;
-                r.targets = dependantInputs;
-                r.direction = Relation.Direction.OutputToInput;
-                r.origin = Relation.InternalOrExternal.Internal;
-                instanceRelations.add(r);
             }
 
             // externalInputTargets are the inputs that depend on the current output based on the provided connections.
@@ -515,7 +514,16 @@ public class Fmi2SimulationEnvironment implements ISimulationEnvironment, ISimul
                             RelationVariable inputVariable = getOrCreateVariable(
                                     new org.intocps.maestro.framework.fmi2.RelationVariable<>(toScalarVariable.get(),
                                             toScalarVariable.get().getVariable().getName(), inputInstanceLexIdentifier), inputInstanceLexIdentifier);
-                            externalInputs.put(inputInstanceLexIdentifier, inputVariable);
+                            if (externalInputs.containsKey(inputInstanceLexIdentifier)) {
+                                Relation extra = new Relation();
+                                extra.source = outputVariable;
+                                extra.targets = Map.of(inputInstanceLexIdentifier, inputVariable);
+                                extra.direction = Relation.Direction.OutputToInput;
+                                extra.origin = Relation.InternalOrExternal.External;
+                                instanceRelations.add(extra);
+                            } else {
+                                externalInputs.put(inputInstanceLexIdentifier, inputVariable);
+                            }
 
                             //Add relation from the input to the given output
                             Set<Relation> inputInstanceRelations = idToRelations.computeIfAbsent(inputInstanceLexIdentifier, key -> new HashSet<>());

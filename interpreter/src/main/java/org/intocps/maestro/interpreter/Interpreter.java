@@ -301,7 +301,7 @@ public class Interpreter extends QuestionAnswerAdaptor<Context, Value> {
             }
 
 
-            question.put(node.getName(), new UpdatableValue(initialValue));
+            question.put(node.getName(), new UpdatableValue(initialValue.deref()));
         }
         return new VoidValue();
     }
@@ -517,6 +517,8 @@ public class Interpreter extends QuestionAnswerAdaptor<Context, Value> {
             BooleanValue right = (BooleanValue) rv;
 
             return new BooleanValue(left.getValue().compareTo(right.getValue()) == 0);
+        } else if (lv instanceof StringValue && rv instanceof StringValue) {
+            return new BooleanValue(((StringValue) lv).getValue().equals(((StringValue) rv).getValue()));
         } else if (lv instanceof NullValue && rv instanceof NullValue) {
             return new BooleanValue(true);
         }

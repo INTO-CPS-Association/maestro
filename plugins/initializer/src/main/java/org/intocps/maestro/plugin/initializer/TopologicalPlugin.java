@@ -44,7 +44,7 @@ public class TopologicalPlugin {
     private List<Set<org.intocps.maestro.framework.fmi2.RelationVariable>> groupSCC(Map<org.intocps.maestro.framework.fmi2.RelationVariable, Integer> javaMap) {
         List<Set<org.intocps.maestro.framework.fmi2.RelationVariable>> sccs = new Vector<>();
         var list = javaMap.entrySet().stream().collect(Collectors.groupingBy(o -> o.getValue()));
-        javaMap.values().stream().sorted().forEach(scc -> {
+        javaMap.values().stream().distinct().sorted().forEach(scc -> {
             HashSet<org.intocps.maestro.framework.fmi2.RelationVariable> variablesSet = new HashSet<>();
             list.get(scc).forEach(v -> variablesSet.add(v.getKey()));
             sccs.add(variablesSet);

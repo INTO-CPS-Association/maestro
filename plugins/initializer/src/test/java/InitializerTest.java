@@ -15,6 +15,8 @@ import scala.Console;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Vector;
@@ -33,6 +35,15 @@ public class InitializerTest {
         var topologicalPlugin = new TopologicalPlugin();
         IMaestroExpansionPlugin plugin = new Initializer(topologicalPlugin);
         plugin.parseConfig(minimalConfiguration);
+    }
+
+    @Test
+    public void rejectsInvalidConvergenceSettings() {
+        var plugin = new Initializer();
+        for (String config : List.of("{\"fixedPointIteration\":0}", "{\"absoluteTolerance\":-1}", "{\"relativeTolerance\":-1}")) {
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> plugin.parseConfig(new ByteArrayInputStream(config.getBytes(StandardCharsets.UTF_8))));
+        }
     }
 
     @Test
