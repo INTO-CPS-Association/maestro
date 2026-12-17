@@ -1,7 +1,7 @@
 {
   "parameters": {
     "{x1}.crtlInstance.maxlevel": 2,
-    "{crtl}.crtlInstance.minlevel": 1
+    "{x1}.crtlInstance.minlevel": 1
   },
   "stabilisation": true,
   "fixedPointIteration": 5,
