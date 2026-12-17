@@ -838,7 +838,7 @@ class Initializer : BasicMaestroExpansionPlugin {
                 absoluteTolerance!!,
                 relativeTolerance!!,
                 actions,
-                createConvergencePorts(outputPorts, fmuInstances),
+                { createConvergencePorts(outputPorts, fmuInstances, fmu3Instances) },
                 booleanLogic,
                 mathBuilder
             )
@@ -885,20 +885,22 @@ class Initializer : BasicMaestroExpansionPlugin {
 
 
     private fun createConvergencePorts(
-        ports: List<RelationVariable>, fmuInstances: Map<String, ComponentVariableFmi2Api>
-    ): Map<ComponentVariableFmi2Api, Map<PortFmi2Api, VariableFmi2Api<Any>>> {
-        val fmuToPorts = ports.groupBy { i -> i.instance.text }.map { i ->
-            i.key to i.value.map { p ->
-                fmuInstances.getValue(i.key).getPort(p.name)
+        ports: List<RelationVariable>,
+        fmuInstances: Map<String, ComponentVariableFmi2Api>,
+        fmu3Instances: Map<String, InstanceVariableFmi3Api>
+    ): List<VariableFmi2Api<*>> {
+        return ports.map { port ->
+            val instance = fmuInstances.values.find { it.environmentName == port.instance.text }
+            if (instance != null) {
+                instance.getAndShare<Any>(port.name)
+                instance.getPort(port.name).sharedAsVariable
+            } else {
+                val instance3 = fmu3Instances.values.find { it.environmentName == port.instance.text }
+                    ?: throw ExpandException("Cannot find instance for convergence port ${port.instance.text}.${port.name}")
+                instance3.getAndShare<Any>(port.name)
+                instance3.getPort(port.name).sharedAsVariable
             }
-        }.toMap()
-        return fmuToPorts.map { (fmu, ports) ->
-            fmuInstances.getValue(fmu) to ports.map { port ->
-                port to fmuInstances[fmu]?.getSingle(
-                    port.name
-                )!!
-            }.toMap()
-        }.toMap()
+        }
     }
 
 
@@ -1070,6 +1072,13 @@ class Initializer : BasicMaestroExpansionPlugin {
                 this.relativeTolerance = 0.1
             } else {
                 this.relativeTolerance = relativeTolerance.asDouble(0.1)
+            }
+            require(maxIterations > 0) { "fixedPointIteration must be greater than zero" }
+            require(this.absoluteTolerance.isFinite() && this.absoluteTolerance >= 0.0) {
+                "absoluteTolerance must be finite and non-negative"
+            }
+            require(this.relativeTolerance.isFinite() && this.relativeTolerance >= 0.0) {
+                "relativeTolerance must be finite and non-negative"
             }
         }
     }

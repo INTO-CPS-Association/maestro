@@ -24,6 +24,7 @@ The ideal place to get a first impression of co-simulation with Maestro2 is :ref
    cli
    web-api
    logging
+   initialization
    specification_components
    runtime_components
    file_formats
