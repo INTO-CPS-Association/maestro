@@ -33,15 +33,16 @@ class InitializerCyclicFmuTest {
 
     @Test
     void initializesConnectedFmusWithACyclicDependency() throws Exception {
-        Path first = directory.resolve("MassSpringDamper1.fmu");
+        Path fmuDirectory = Files.createDirectory(directory.resolve("FMUs with spaces"));
+        Path first = fmuDirectory.resolve("MassSpringDamper1.fmu");
         createCyclicModel(FmuTestModelRepository.cachePath(TestFmu.MASS_SPRING_DAMPER_1), first);
         Path second = FmuTestModelRepository.cachePath(TestFmu.MASS_SPRING_DAMPER_2).toAbsolutePath();
         Path source = Path.of("src/test/resources/specifications/full/initialize_fixedstep_unfold_loop");
 
         for (String file : List.of("env.json", "config.json", "fixedstep_single_wt.mabl")) {
             String content = Files.readString(source.resolve(file))
-                    .replace("target/online-cache/test-fmus/MassSpringDamper1.fmu", first.toString())
-                    .replace("target/online-cache/test-fmus/MassSpringDamper2.fmu", second.toString());
+                    .replace("target/online-cache/test-fmus/MassSpringDamper1.fmu", first.toUri().toASCIIString())
+                    .replace("target/online-cache/test-fmus/MassSpringDamper2.fmu", second.toUri().toASCIIString());
             Files.writeString(directory.resolve(file), content);
         }
 
@@ -69,8 +70,8 @@ class InitializerCyclicFmuTest {
         Path source = Path.of("src/test/resources/specifications/full/initialize_fixedstep_unfold_loop");
         for (String file : List.of("env.json", "config.json", "fixedstep_single_wt.mabl")) {
             String content = Files.readString(source.resolve(file))
-                    .replace("target/online-cache/test-fmus/MassSpringDamper1.fmu", first.toString())
-                    .replace("target/online-cache/test-fmus/MassSpringDamper2.fmu", second.toString());
+                    .replace("target/online-cache/test-fmus/MassSpringDamper1.fmu", first.toUri().toASCIIString())
+                    .replace("target/online-cache/test-fmus/MassSpringDamper2.fmu", second.toUri().toASCIIString());
             if (file.equals("env.json")) {
                 content = content.replace("\"{m2}.i2.x1\"\n    ],\n    \"{m1}.i1.v1\": [\n      \"{m2}.i2.v1\"",
                         "\"{m2}.i2.x1\", \"{m2}.i2.v1\"");
